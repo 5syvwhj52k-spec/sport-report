@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Еженедельный отчёт — спорт активность (PDF + сохранение)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f5;
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', sans-serif;
+            padding: 20px 16px 50px;
+            color: #1e2f3a;
+        }
+
+        .report-container {
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f6e43, #2a9d8f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .header p {
+            color: #5a7c8c;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 18px 20px 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+            transition: 0.1s;
+            border: 1px solid #e3edf2;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            color: #1c6e4a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #2a9d8f;
+            padding-left: 12px;
+        }
+
+        .field-row {
+            margin-bottom: 18px;
+        }
+        label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 6px;
+            color: #2c5a6e;
+        }
+        input[type="text"], input[type="number"], input[type="date"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #dce5ec;
+            border-radius: 20px;
+            font-size: 1rem;
+            background: #ffffff;
+            transition: 0.1s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2a9d8f;
+        }
+
+        .days-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .day-check {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f4f9fc;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+        .day-check input {
+            width: 20px;
+            height: 20px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            margin-top: 6px;
+        }
+        .radio-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: normal;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+        .radio-group input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .conditional-text {
+            margin-top: 12px;
+            margin-left: 10px;
+            padding-left: 12px;
+            border-left: 3px solid #ffb74d;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 20px;
+            border: 1.5px solid #dce5ec;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            padding: 14px 0;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: 0.1s;
+            text-align: center;
+        }
+        .btn-save {
+            background: #2a9d8f;
+            color: white;
+            box-shadow: 0 3px 0 #1b6e5f;
+        }
+        .btn-save:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1b6e5f;
+        }
+        .btn-reset {
+            background: #eef2f5;
+            color: #5a7c8c;
+            border: 1px solid #cbdde6;
+        }
+        .btn-reset:active {
+            background: #e2e8ed;
+        }
+        .btn-pdf {
+            background: #dc3545;
+            color: white;
+            box-shadow: 0 3px 0 #a71d2a;
+        }
+        .btn-pdf:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #a71d2a;
+        }
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #7a9eb0;
+            margin-top: 20px;
+        }
+        
+        /* Стили для печати */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .action-buttons, .btn, .footer-note, .btn-pdf, .btn-save, .btn-reset {
+                display: none !important;
+            }
+            .card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            .report-container {
+                max-width: 100%;
+                margin: 0;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="report-container" id="reportContent">
+    <div class="header">
+        <h1>📊 Спорт активность</h1>
+        <p>Еженедельный отчёт с автосохранением на телефоне + PDF</p>
+    </div>
+
+    <!-- 0. ДАТА -->
+    <div class="card">
+        <div class="card-title">📅 Дата отчёта</div>
+        <div class="field-row">
+            <label>Дата (понедельник отчётной недели)</label>
+            <input type="date" id="reportDate" value="">
+        </div>
+    </div>
+
+    <!-- 1. Вес -->
+    <div class="card">
+        <div class="card-title">⚖️ 1. Вес</div>
+        <div class="field-row">
+            <label>Вес (кг)</label>
+            <input type="number" id="weightInput" step="0.1" placeholder="например 72.5" value="">
+        </div>
+    </div>
+
+    <!-- 2. Сон -->
+    <div class="card">
+        <div class="card-title">😴 2. Сон (среднее за 7 дней)</div>
+        <div class="field-row">
+            <label>Средняя продолжительность сна (часов)</label>
+            <input type="number" id="sleepAvg" step="0.5" placeholder="7.5" value="">
+        </div>
+        <div class="field-row">
+            <label>Были ли дни с менее 6 часами сна?</label>
+            <div class="radio-group">
+                <label><input type="radio" name="sleepLess" value="yes"> Да</label>
+                <label><input type="radio" name="sleepLess" value="no"> Нет</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Тренировки -->
+    <div class="card">
+        <div class="card-title">💪 3. Тренировки на этой неделе</div>
+        <div class="days-grid" id="trainingsGrid">
+            <label class="day-check"><input type="checkbox" value="Пн"> Пн</label>
+            <label class="day-check"><input type="checkbox" value="Вт"> Вт</label>
+            <label class="day-check"><input type="checkbox" value="Ср"> Ср</label>
+            <label class="day-check"><input type="checkbox" value="Чт"> Чт</label>
+            <label class="day-check"><input type="checkbox" value="Пт"> Пт</label>
+            <label class="day-check"><input type="checkbox" value="Сб"> Сб</label>
+            <label class="day-check"><input type="checkbox" value="Вс"> Вс</label>
+        </div>
+    </div>
+
+    <!-- 4. Перегрузы -->
+    <div class="card">
+        <div class="card-title">🔥 4. Перегрузы</div>
+        <div class="field-row">
+            <label>Были ли дни с двумя и более тренировками?</label>
+            <div class="radio-group">
+                <label><input type="radio" name="overloadYes" value="yes"> Да</label>
+                <label><input type="radio" name="overloadYes" value="no"> Нет</label>
+            </div>
+        </div>
+        <div id="overloadDaysBlock" style="display: none;" class="conditional-text">
+            <label>Если да — какие дни (перечислите):</label>
+            <input type="text" id="overloadDaysText" placeholder="например: вторник, четверг" style="margin-top: 6px;">
+        </div>
+    </div>
+
+    <!-- 5. Боли -->
+    <div class="card">
+        <div class="card-title">🦵 5. Боли или дискомфорт</div>
+        <div class="field-row">
+            <label>Были ли боли в коленях/спине/плечах?</label>
+            <div class="radio-group">
+                <label><input type="radio" name="painYes" value="yes"> Да</label>
+                <label><input type="radio" name="painYes" value="no"> Нет</label>
+            </div>
+        </div>
+        <div id="painDetailsBlock" style="display: none;" class="conditional-text">
+            <label>Где и когда (подробно):</label>
+            <textarea id="painDetails" rows="2" placeholder="например: колено болело после бега в среду"></textarea>
+        </div>
+    </div>
+
+    <!-- 6. Питание (убран вопрос "сколько раз за неделю?") -->
+    <div class="card">
+        <div class="card-title">🍽️ 6. Питание (честно)</div>
+        <div class="field-row">
+            <label>Были ли срывы (сладкое, мучное, солёное, алкоголь)?</label>
+            <div class="radio-group">
+                <label><input type="radio" name="dietBreakYes" value="yes"> Да</label>
+                <label><input type="radio" name="dietBreakYes" value="no"> Нет</label>
+            </div>
+        </div>
+        <div class="field-row" style="margin-top: 12px;">
+            <label>В какие дни были срывы (если были):</label>
+            <div class="days-grid" id="dietDaysGrid">
+                <label class="day-check"><input type="checkbox" value="Пн"> Пн</label>
+                <label class="day-check"><input type="checkbox" value="Вт"> Вт</label>
+                <label class="day-check"><input type="checkbox" value="Ср"> Ср</label>
+                <label class="day-check"><input type="checkbox" value="Чт"> Чт</label>
+                <label class="day-check"><input type="checkbox" value="Пт"> Пт</label>
+                <label class="day-check"><input type="checkbox" value="Сб"> Сб</label>
+                <label class="day-check"><input type="checkbox" value="Вс"> Вс</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Самочувствие -->
+    <div class="card">
+        <div class="card-title">😊 7. Самочувствие в целом</div>
+        <div class="radio-group" style="gap: 15px; flex-wrap: wrap;">
+            <label><input type="radio" name="mood" value="Отлично"> Отлично</label>
+            <label><input type="radio" name="mood" value="Хорошо"> Хорошо</label>
+            <label><input type="radio" name="mood" value="Средне"> Средне</label>
+            <label><input type="radio" name="mood" value="Плохо"> Плохо</label>
+        </div>
+    </div>
+
+    <!-- Кнопки -->
+    <div class="action-buttons">
+        <button class="btn btn-save" id="saveReportBtn">💾 Сохранить отчёт</button>
+        <button class="btn btn-reset" id="resetBtn">🔄 Сбросить (кроме веса и даты)</button>
+        <button class="btn btn-pdf" id="exportPdfBtn">📄 Сохранить в PDF</button>
+    </div>
+    <div class="footer-note">
+        ✅ Автосохранение: все данные, кроме веса и даты, можно сбросить кнопкой выше. Дата и вес сохраняются всегда.
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+    (function() {
+        const STORAGE_KEY = 'weekly_sport_report_v4';
+
+        // DOM элементы
+        const reportDate = document.getElementById('reportDate');
+        const weightInput = document.getElementById('weightInput');
+        const sleepAvg = document.getElementById('sleepAvg');
+        const sleepLessRadios = document.querySelectorAll('input[name="sleepLess"]');
+        const trainingCheckboxes = document.querySelectorAll('#trainingsGrid input[type="checkbox"]');
+        const overloadRadios = document.querySelectorAll('input[name="overloadYes"]');
+        const overloadDaysBlock = document.getElementById('overloadDaysBlock');
+        const overloadDaysText = document.getElementById('overloadDaysText');
+        const painRadios = document.querySelectorAll('input[name="painYes"]');
+        const painDetailsBlock = document.getElementById('painDetailsBlock');
+        const painDetailsText = document.getElementById('painDetails');
+        const dietBreakRadios = document.querySelectorAll('input[name="dietBreakYes"]');
+        const dietDaysCheckboxes = document.querySelectorAll('#dietDaysGrid input[type="checkbox"]');
+        const moodRadios = document.querySelectorAll('input[name="mood"]');
+
+        function getCheckedRadioValue(radios) {
+            for (let r of radios) if (r.checked) return r.value;
+            return null;
+        }
+        function setRadioValue(radios, value) {
+            if (!value) {
+                radios.forEach(r => r.checked = false);
+                return;
+            }
+            radios.forEach(r => { if (r.value === value) r.checked = true; else r.checked = false; });
+        }
+        function getCheckboxValues(checkboxes) {
+            let vals = [];
+            checkboxes.forEach(cb => { if (cb.checked) vals.push(cb.value); });
+            return vals;
+        }
+        function setCheckboxesValues(checkboxes, valuesArray) {
+            checkboxes.forEach(cb => { cb.checked = valuesArray.includes(cb.value); });
+        }
+
+        function saveAllData() {
+            const data = {
+                reportDate: reportDate.value,
+                weight: weightInput.value,
+                sleepAvg: sleepAvg.value,
+                sleepLess: getCheckedRadioValue(sleepLessRadios),
+                trainings: getCheckboxValues(trainingCheckboxes),
+                overloadYes: getCheckedRadioValue(overloadRadios),
+                overloadDays: overloadDaysText.value,
+                painYes: getCheckedRadioValue(painRadios),
+                painDetails: painDetailsText.value,
+                dietBreakYes: getCheckedRadioValue(dietBreakRadios),
+                dietDays: getCheckboxValues(dietDaysCheckboxes),
+                mood: getCheckedRadioValue(moodRadios),
+                lastUpdated: new Date().toISOString()
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            showToast('✅ Сохранено');
+        }
+
+        function loadAllData() {
+            const savedRaw = localStorage.getItem(STORAGE_KEY);
+            if (!savedRaw) {
+                if (!reportDate.value) reportDate.value = new Date().toISOString().slice(0,10);
+                return;
+            }
+            try {
+                const data = JSON.parse(savedRaw);
+                if (data.reportDate !== undefined) reportDate.value = data.reportDate;
+                if (data.weight !== undefined) weightInput.value = data.weight;
+                if (data.sleepAvg !== undefined) sleepAvg.value = data.sleepAvg;
+                if (data.sleepLess) setRadioValue(sleepLessRadios, data.sleepLess);
+                if (data.trainings) setCheckboxesValues(trainingCheckboxes, data.trainings);
+                if (data.overloadYes) {
+                    setRadioValue(overloadRadios, data.overloadYes);
+                    overloadDaysBlock.style.display = data.overloadYes === 'yes' ? 'block' : 'none';
+                    overloadDaysText.value = data.overloadDays || '';
+                }
+                if (data.painYes) {
+                    setRadioValue(painRadios, data.painYes);
+                    painDetailsBlock.style.display = data.painYes === 'yes' ? 'block' : 'none';
+                    painDetailsText.value = data.painDetails || '';
+                }
+                if (data.dietBreakYes) {
+                    setRadioValue(dietBreakRadios, data.dietBreakYes);
+                }
+                if (data.dietDays) setCheckboxesValues(dietDaysCheckboxes, data.dietDays);
+                if (data.mood) setRadioValue(moodRadios, data.mood);
+                showToast('📂 Загружено');
+            } catch(e) { console.warn(e); }
+        }
+
+        function resetAllExceptWeightDate() {
+            if (!confirm('Сбросить все данные (кроме веса и даты)?')) return;
+            sleepAvg.value = '';
+            setRadioValue(sleepLessRadios, null);
+            trainingCheckboxes.forEach(cb => cb.checked = false);
+            setRadioValue(overloadRadios, null);
+            overloadDaysText.value = '';
+            overloadDaysBlock.style.display = 'none';
+            setRadioValue(painRadios, null);
+            painDetailsText.value = '';
+            painDetailsBlock.style.display = 'none';
+            setRadioValue(dietBreakRadios, null);
+            dietDaysCheckboxes.forEach(cb => cb.checked = false);
+            setRadioValue(moodRadios, null);
+            saveAllData();
+            showToast('🔄 Сброшено (вес и дата остались)');
+        }
+
+        function bindConditionalToggles() {
+            overloadRadios.forEach(r => {
+                r.addEventListener('change', () => {
+                    if (r.value === 'yes' && r.checked) overloadDaysBlock.style.display = 'block';
+                    else if (r.value === 'no' && r.checked) { overloadDaysBlock.style.display = 'none'; overloadDaysText.value = ''; }
+                    saveAllData();
+                });
+            });
+            painRadios.forEach(r => {
+                r.addEventListener('change', () => {
+                    if (r.value === 'yes' && r.checked) painDetailsBlock.style.display = 'block';
+                    else if (r.value === 'no' && r.checked) { painDetailsBlock.style.display = 'none'; painDetailsText.value = ''; }
+                    saveAllData();
+                });
+            });
+        }
+
+        function attachAutoSave() {
+            const allInputs = document.querySelectorAll('input, textarea');
+            allInputs.forEach(el => {
+                el.addEventListener('change', () => saveAllData());
+                if (el.type !== 'checkbox' && el.type !== 'radio') {
+                    el.addEventListener('input', () => saveAllData());
+                }
+            });
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', () => saveAllData()));
+            document.querySelectorAll('input[type="radio"]').forEach(rd => rd.addEventListener('change', () => saveAllData()));
+        }
+
+        function showToast(msg) {
+            let toast = document.createElement('div');
+            toast.innerText = msg;
+            toast.style.position = 'fixed';
+            toast.style.bottom = '80px';
+            toast.style.left = '50%';
+            toast.style.transform = 'translateX(-50%)';
+            toast.style.backgroundColor = '#1e2f3a';
+            toast.style.color = '#ffecb3';
+            toast.style.padding = '8px 18px';
+            toast.style.borderRadius = '60px';
+            toast.style.fontSize = '12px';
+            toast.style.fontWeight = '500';
+            toast.style.zIndex = '10001';
+            toast.style.whiteSpace = 'nowrap';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 1800);
+        }
+
+        // PDF экспорт — создаём временный чистый клон без кнопок и лишних элементов
+        async function exportToPDF() {
+            const original = document.getElementById('reportContent');
+            if (!original) return;
+            
+            // Создаём клон
+            const clone = original.cloneNode(true);
+            // Удаляем кнопки и футер из клона
+            const actionButtons = clone.querySelector('.action-buttons');
+            if (actionButtons) actionButtons.remove();
+            const footerNote = clone.querySelector('.footer-note');
+            if (footerNote) footerNote.remove();
+            // Также удаляем любые скрытые элементы-пустышки, которые могут создавать лишние страницы
+            // Удаляем все элементы с пустым стилем, которые могут быть вне области видимости (но не критично)
+            
+            // Оборачиваем в чистый контейнер
+            const container = document.createElement('div');
+            container.style.background = 'white';
+            container.style.padding = '20px';
+            container.style.maxWidth = '800px';
+            container.style.margin = '0 auto';
+            container.style.fontFamily = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+            container.appendChild(clone);
+            
+            const tempDiv = document.createElement('div');
+            tempDiv.style.position = 'absolute';
+            tempDiv.style.left = '-9999px';
+            tempDiv.style.top = '-9999px';
+            tempDiv.appendChild(container);
+            document.body.appendChild(tempDiv);
+            
+            showToast('⏳ Генерируем PDF...');
+            
+            const opt = {
+                margin: [0.5, 0.5, 0.5, 0.5],
+                filename: `sport_report_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, letterRendering: true, useCORS: false, logging: false },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            
+            try {
+                await html2pdf().set(opt).from(container).save();
+                showToast('📄 PDF сохранён');
+            } catch (err) {
+                console.error(err);
+                alert('Ошибка PDF. Попробуйте через печать (Ctrl+P)');
+            } finally {
+                document.body.removeChild(tempDiv);
+            }
+        }
+
+        function init() {
+            loadAllData();
+            bindConditionalToggles();
+            attachAutoSave();
+            document.getElementById('saveReportBtn').addEventListener('click', () => saveAllData());
+            document.getElementById('resetBtn').addEventListener('click', resetAllExceptWeightDate);
+            document.getElementById('exportPdfBtn').addEventListener('click', exportToPDF);
+        }
+        init();
+    })();
+</script>
+</body>
+</html>
